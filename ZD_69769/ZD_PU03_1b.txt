@@ -1,0 +1,46 @@
+ZD_PU03_1b
+
+Temat:
+Przykladowa skladnia formatu XML i jej opis.
+
+XML to tekstowy format zapisu danych.
+Jest czytelny dla czlowieka i moze byc przetwarzany przez programy.
+
+Przyklad:
+
+<?xml version="1.0" encoding="UTF-8"?>
+<student>
+  <id>1</id>
+  <firstName>Jan</firstName>
+  <lastName>Kowalski</lastName>
+  <email>jan.kowalski@example.com</email>
+  <address city="Warszawa" postalCode="00-001">
+    <street>Polna 10</street>
+  </address>
+</student>
+
+Opis:
+Pierwsza linia to deklaracja XML.
+Element student jest elementem glownym, czyli root.
+Elementy id, firstName, lastName i email przechowuja dane.
+Element address ma dwa atrybuty: city i postalCode.
+Wewnatrz address znajduje sie element street.
+
+Najwazniejsze zasady XML:
+Kazdy znacznik otwierajacy musi miec znacznik zamykajacy.
+Dokument powinien miec jeden element glowny.
+Elementy musza byc poprawnie zagniezdzone.
+Wielkosc liter ma znaczenie.
+
+Rola elementow i atrybutow:
+Element zwykle przechowuje wlasciwa wartosc.
+Atrybut czesto opisuje dodatkowa ceche elementu.
+
+Zastosowanie XML:
+Pliki konfiguracyjne.
+Integracja miedzy systemami.
+Wymiana danych.
+Opis struktury dokumentow.
+
+Wniosek:
+XML jest formatem uporzadkowanym i hierarchicznym. Dobrze nadaje sie do przechowywania oraz wymiany danych.

@@ -1,0 +1,89 @@
+ZD_PU02_2a
+
+Temat:
+Funkcja pobierajaca dane z dowolnego zewnetrznego zrodla.
+
+Wybrane rozwiazanie:
+Uzywam HttpClient wstrzykiwanego przez dependency injection.
+To standardowe rozwiazanie w ASP.NET Core do komunikacji HTTP.
+
+Rejestracja w Program.cs:
+
+builder.Services.AddHttpClient<IExternalCompanyService, ExternalCompanyService>();
+
+Opis:
+Ta linia dodaje klienta HTTP do kontenera DI i laczy go z serwisem.
+
+DTO:
+
+public class ExternalCompanyDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+}
+
+Opis:
+Ta klasa reprezentuje pojedynczy rekord pobrany z zewnetrznego API.
+
+Interfejs:
+
+public interface IExternalCompanyService
+{
+    Task<IReadOnlyList<ExternalCompanyDto>> GetCompaniesAsync(CancellationToken cancellationToken = default);
+}
+
+Implementacja:
+
+using System.Net.Http.Json;
+
+public class ExternalCompanyService : IExternalCompanyService
+{
+    private readonly HttpClient _httpClient;
+
+    public ExternalCompanyService(HttpClient httpClient)
+    {
+        _httpClient = httpClient;
+    }
+
+    public async Task<IReadOnlyList<ExternalCompanyDto>> GetCompaniesAsync(CancellationToken cancellationToken = default)
+    {
+        using var response = await _httpClient.GetAsync("http://207.154.200.219:3002/api/companies", cancellationToken);
+        response.EnsureSuccessStatusCode();
+
+        var companies = await response.Content.ReadFromJsonAsync<List<ExternalCompanyDto>>(cancellationToken: cancellationToken);
+        return companies ?? [];
+    }
+}
+
+Opis blokow kodu:
+Pole _httpClient przechowuje klienta HTTP.
+Konstruktor odbiera go z dependency injection.
+GetAsync wysyla zapytanie GET pod wskazany adres.
+EnsureSuccessStatusCode sprawdza, czy odpowiedz serwera byla poprawna.
+ReadFromJsonAsync zamienia odpowiedz JSON na liste obiektow C#.
+Na koncu zwracana jest lista firm albo pusta lista.
+
+Przykladowy kontroler:
+
+[ApiController]
+[Route("api/external-companies")]
+public class ExternalCompaniesController : ControllerBase
+{
+    private readonly IExternalCompanyService _externalCompanyService;
+
+    public ExternalCompaniesController(IExternalCompanyService externalCompanyService)
+    {
+        _externalCompanyService = externalCompanyService;
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<ExternalCompanyDto>>> GetCompanies(CancellationToken cancellationToken)
+    {
+        var companies = await _externalCompanyService.GetCompaniesAsync(cancellationToken);
+        return Ok(companies);
+    }
+}
+
+Wniosek:
+Rozwiazanie jest czytelne i praktyczne. Serwis obsluguje komunikacje z zewnetrznym API, a kontroler tylko wystawia endpoint aplikacji.

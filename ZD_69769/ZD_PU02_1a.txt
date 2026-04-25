@@ -1,0 +1,56 @@
+ZD_PU02_1a
+
+Temat:
+Opis i bloki kodu zwiazane z konfiguracja Swaggera.
+
+Swagger to narzedzie do dokumentowania API.
+Pokazuje endpointy, parametry, typy odpowiedzi i pozwala testowac zapytania z poziomu przegladarki.
+
+Kod konfiguracji:
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Kolokwium API",
+        Version = "v1"
+    });
+});
+
+Opis blokow:
+AddControllers rejestruje kontrolery API.
+AddEndpointsApiExplorer dodaje mechanizm odczytu metadanych endpointow.
+AddSwaggerGen wlacza generator dokumentacji OpenAPI.
+SwaggerDoc tworzy dokument o nazwie v1.
+Title ustawia nazwe API.
+Version ustawia wersje dokumentacji.
+
+Kod uruchomienia Swagger UI:
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Kolokwium API v1");
+        options.RoutePrefix = string.Empty;
+    });
+}
+
+Opis blokow:
+if sprawdza, czy aplikacja dziala w srodowisku developerskim.
+UseSwagger wlacza generowanie pliku JSON z opisem API.
+UseSwaggerUI wlacza graficzny interfejs dokumentacji.
+SwaggerEndpoint wskazuje adres pliku JSON.
+RoutePrefix = string.Empty ustawia Swagger UI jako strone startowa aplikacji.
+
+Dlaczego Swagger jest przydatny:
+Przyspiesza testowanie endpointow.
+Pomaga frontendowi i backendowi pracowac na tej samej dokumentacji.
+Zmniejsza liczbe pomylek przy integracji.
+Pozwala szybko pokazac dzialanie API prowadzacemu.
+
+Wniosek:
+Swagger jest prosty w konfiguracji i daje duza wartosc praktyczna podczas tworzenia oraz testowania REST API.

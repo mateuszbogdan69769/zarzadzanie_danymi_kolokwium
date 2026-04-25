@@ -1,0 +1,142 @@
+ZD_PU01_1a
+
+Temat:
+Kontroler sala lekcyjna z metoda do tworzenia lekcji.
+
+Wybrane rozwiazanie:
+Uzywam ASP.NET Core Web API. Rozwiazanie sklada sie z DTO request, DTO response, kontrolera i serwisu.
+
+DTO request:
+
+namespace KolokwiumApi.DTOs;
+
+public class CreateLessonRequest
+{
+    public int SubjectId { get; set; }
+    public int TeacherId { get; set; }
+    public int ClassroomId { get; set; }
+    public int GroupId { get; set; }
+}
+
+Opis:
+Ta klasa przyjmuje dane z body zapytania HTTP POST.
+Kazde pole oznacza identyfikator encji potrzebnej do utworzenia lekcji.
+
+DTO response:
+
+namespace KolokwiumApi.DTOs;
+
+public class CreateLessonResponse
+{
+    public bool IsSuccess { get; set; }
+    public string Message { get; set; } = string.Empty;
+}
+
+Opis:
+Pole IsSuccess informuje czy operacja zakonczyla sie sukcesem.
+Pole Message przechowuje komunikat zwrotny dla klienta.
+
+Interfejs serwisu:
+
+namespace KolokwiumApi.Services;
+
+public interface IClassroomService
+{
+    Task<CreateLessonResponse> CreateLessonAsync(CreateLessonRequest request, CancellationToken cancellationToken = default);
+}
+
+Opis:
+Interfejs oddziela warstwe HTTP od logiki biznesowej.
+Kontroler wywoluje metode serwisu zamiast samodzielnie tworzyc lekcje.
+
+Implementacja serwisu:
+
+public async Task<CreateLessonResponse> CreateLessonAsync(CreateLessonRequest request, CancellationToken cancellationToken = default)
+{
+    if (request.SubjectId <= 0 || request.TeacherId <= 0 || request.ClassroomId <= 0 || request.GroupId <= 0)
+    {
+        return new CreateLessonResponse
+        {
+            IsSuccess = false,
+            Message = "Wszystkie identyfikatory musza byc wieksze od zera."
+        };
+    }
+
+    var subject = await _db.Subjects.FirstOrDefaultAsync(x => x.Id == request.SubjectId, cancellationToken);
+    var teacher = await _db.Teachers.FirstOrDefaultAsync(x => x.Id == request.TeacherId, cancellationToken);
+    var classroom = await _db.Classrooms.FirstOrDefaultAsync(x => x.Id == request.ClassroomId, cancellationToken);
+    var group = await _db.SchoolGroups.FirstOrDefaultAsync(x => x.Id == request.GroupId, cancellationToken);
+
+    if (subject is null || teacher is null || classroom is null || group is null)
+    {
+        return new CreateLessonResponse
+        {
+            IsSuccess = false,
+            Message = "Nie udalo sie utworzyc lekcji, poniewaz czesc powiazanych danych nie istnieje."
+        };
+    }
+
+    var lesson = new Lesson(subject, teacher, classroom, group);
+    _db.Lessons.Add(lesson);
+    await _db.SaveChangesAsync(cancellationToken);
+
+    return new CreateLessonResponse
+    {
+        IsSuccess = true,
+        Message = "Lekcja zostala utworzona poprawnie."
+    };
+}
+
+Opis blokow kodu:
+Pierwszy blok if sprawdza, czy identyfikatory sa poprawne.
+Nastepne cztery linie pobieraja z bazy potrzebne encje.
+Drugi blok if sprawdza, czy wszystkie encje istnieja.
+Instrukcja new Lesson(...) tworzy nowy obiekt lekcji.
+Add dodaje encje do kontekstu, a SaveChangesAsync zapisuje ja do bazy.
+Na koncu zwracane jest DTO odpowiedzi.
+
+Kontroler:
+
+[ApiController]
+[Route("api/classrooms")]
+public class ClassroomsController : ControllerBase
+{
+    private readonly IClassroomService _classroomService;
+
+    public ClassroomsController(IClassroomService classroomService)
+    {
+        _classroomService = classroomService;
+    }
+
+    [HttpPost("lessons")]
+    public async Task<ActionResult<CreateLessonResponse>> CreateLesson([FromBody] CreateLessonRequest request, CancellationToken cancellationToken)
+    {
+        var response = await _classroomService.CreateLessonAsync(request, cancellationToken);
+        return response.IsSuccess ? Ok(response) : BadRequest(response);
+    }
+}
+
+Opis kontrolera:
+Atrybut ApiController wlacza zachowanie typowe dla Web API.
+Route ustawia adres bazowy kontrolera.
+Konstruktor przyjmuje serwis przez dependency injection.
+Metoda CreateLesson odbiera dane z body, przekazuje je do serwisu i zwraca wynik.
+
+Przykladowy JSON request:
+
+{
+  "subjectId": 1,
+  "teacherId": 1,
+  "classroomId": 2,
+  "groupId": 2
+}
+
+Przykladowy JSON response:
+
+{
+  "isSuccess": true,
+  "message": "Lekcja zostala utworzona poprawnie."
+}
+
+Wniosek:
+Rozwiazanie jest proste, czytelne i rozdziela odpowiedzialnosci. Kontroler obsluguje HTTP, a serwis realizuje logike biznesowa.

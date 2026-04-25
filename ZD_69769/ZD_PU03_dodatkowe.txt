@@ -1,0 +1,36 @@
+ZD_PU03_dodatkowe
+
+Temat:
+Do czego sluza narzedzia ORM.
+
+ORM to Object Relational Mapping.
+Sa to narzedzia, ktore lacza swiat obiektow w kodzie z relacyjna baza danych.
+
+Do czego sluza:
+Pozwalaja mapowac klasy na tabele.
+Pozwalaja mapowac pola klas na kolumny.
+Pozwalaja odwzorowac relacje, na przyklad jeden do wielu albo wiele do wielu.
+Umozliwiaja wykonywanie operacji na danych przy pomocy obiektow zamiast recznego pisania calego SQL.
+
+Przyklady zastosowan:
+Dodawanie rekordow przez tworzenie obiektow i zapis do bazy.
+Pobieranie danych przez zapytania LINQ.
+Aktualizacja danych przez zmiane wlasciwosci obiektu.
+Usuwanie rekordow przez usuniecie encji z kontekstu.
+
+Zalety ORM:
+Przyspiesza tworzenie aplikacji.
+Zmniejsza ilosc powtarzalnego kodu SQL.
+Ulatwia prace na relacjach miedzy encjami.
+Poprawia czytelnosc kodu.
+
+Wady ORM:
+Czasem generuje mniej optymalne zapytania niz recznie napisany SQL.
+Trzeba dobrze rozumiec, jak dziala mapowanie i ladowanie danych.
+
+Przyklad:
+W Entity Framework Core klasa Wedding moze zostac zamieniona na tabele Weddings, a klasa Hall na tabele Halls.
+Relacja miedzy nimi moze byc obsluzona przez klucz obcy WeddingId.
+
+Wniosek:
+ORM sluzy do wygodnej pracy z baza danych z poziomu kodu obiektowego. To narzedzie bardzo przydatne w aplikacjach biznesowych.

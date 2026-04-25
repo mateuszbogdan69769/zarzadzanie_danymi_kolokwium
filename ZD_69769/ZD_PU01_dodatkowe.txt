@@ -1,0 +1,35 @@
+ZD_PU01_dodatkowe
+
+Temat:
+Zastosowanie dotenv i jego charakterystyka.
+
+Dotenv to podejscie polegajace na przechowywaniu konfiguracji aplikacji w pliku .env.
+W pliku znajduja sie pary klucz wartosc, na przyklad:
+
+DB_HOST=localhost
+DB_PORT=5432
+JWT_SECRET=super_tajny_klucz
+MAIL_USER=kontakt@example.com
+
+Do czego sluzy dotenv:
+Pozwala oddzielic konfiguracje od kodu zrodlowego.
+Dzieki temu hasla, sekrety i klucze API nie musza byc wpisane na stale w plikach programu.
+
+Najwazniejsze cechy:
+Jest prosty, bo opiera sie na zwyklym pliku tekstowym.
+Latwo dziala w wielu srodowiskach, na przyklad lokalnym, testowym i produkcyjnym.
+Czesto plik .env dodaje sie do .gitignore, aby nie trafil do repozytorium.
+
+Zastosowanie praktyczne:
+Mozna w nim przechowywac dane do bazy danych.
+Mozna zapisac sekret JWT.
+Mozna trzymac dane do serwera SMTP.
+Mozna rozdzielic ustawienia dla roznych srodowisk uruchomieniowych.
+
+Dlaczego jest przydatny:
+Poprawia bezpieczenstwo, bo ogranicza ryzyko wycieku sekretow.
+Poprawia porzadek w projekcie, bo kod nie miesza sie z konfiguracja.
+Ulatwia wdrozenia, bo ta sama aplikacja moze dzialac z rozna konfiguracja bez zmiany kodu.
+
+Wniosek:
+Dotenv sluzy do bezpiecznego i wygodnego zarzadzania konfiguracja aplikacji.

@@ -1,0 +1,92 @@
+ZD_PU02_dodatkowe
+
+Temat:
+Metody CRUD w ASP.NET Core.
+
+CRUD oznacza:
+Create - tworzenie danych
+Read - odczyt danych
+Update - aktualizacje danych
+Delete - usuwanie danych
+
+W API REST najczesciej odpowiadaja im metody:
+POST - Create
+GET - Read
+PUT - Update
+DELETE - Delete
+
+Przykladowy kontroler:
+
+[ApiController]
+[Route("api/students")]
+public class StudentsController : ControllerBase
+{
+    private readonly AppDbContext _db;
+
+    public StudentsController(AppDbContext db)
+    {
+        _db = db;
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<Student>> Create(Student student)
+    {
+        _db.Students.Add(student);
+        await _db.SaveChangesAsync();
+        return CreatedAtAction(nameof(GetById), new { id = student.Id }, student);
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<List<Student>>> GetAll()
+    {
+        var students = await _db.Students.ToListAsync();
+        return Ok(students);
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<Student>> GetById(int id)
+    {
+        var student = await _db.Students.FirstOrDefaultAsync(x => x.Id == id);
+        return student is null ? NotFound() : Ok(student);
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, Student request)
+    {
+        var student = await _db.Students.FirstOrDefaultAsync(x => x.Id == id);
+        if (student is null)
+        {
+            return NotFound();
+        }
+
+        student.FirstName = request.FirstName;
+        student.LastName = request.LastName;
+
+        await _db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var student = await _db.Students.FirstOrDefaultAsync(x => x.Id == id);
+        if (student is null)
+        {
+            return NotFound();
+        }
+
+        _db.Students.Remove(student);
+        await _db.SaveChangesAsync();
+        return NoContent();
+    }
+}
+
+Opis:
+Create dodaje nowy rekord do bazy.
+GetAll pobiera wszystkie rekordy.
+GetById pobiera jeden rekord po identyfikatorze.
+Update modyfikuje istniejacy rekord.
+Delete usuwa rekord.
+
+Wniosek:
+CRUD pokazuje pelny cykl zycia danych w aplikacji biznesowej.

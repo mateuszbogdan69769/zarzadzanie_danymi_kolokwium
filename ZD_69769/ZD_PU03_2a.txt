@@ -1,0 +1,106 @@
+ZD_PU03_2a
+
+Temat:
+Encje wesele, sala, produkt, usluga, gosc, zleceniodawca oraz ich relacje.
+
+Zalozenia relacji:
+Jeden zleceniodawca moze miec wiele wesel.
+Jedno wesele moze miec wiele sal i wiele uslug.
+Jedna sala moze miec wielu gosci.
+Jedna usluga moze miec wiele produktow.
+
+Przykladowe encje:
+
+public class Client
+{
+    public int Id { get; set; }
+    public string FirstName { get; set; } = string.Empty;
+    public string LastName { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string PhoneNumber { get; set; } = string.Empty;
+    public List<Wedding> Weddings { get; set; } = new();
+}
+
+Client reprezentuje zleceniodawce.
+Lista Weddings oznacza relacje jeden do wielu.
+
+public class Wedding
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public DateTime WeddingDate { get; set; }
+    public decimal Budget { get; set; }
+    public string Description { get; set; } = string.Empty;
+    public int ClientId { get; set; }
+    public Client Client { get; set; } = null!;
+    public List<Hall> Halls { get; set; } = new();
+    public List<WeddingService> Services { get; set; } = new();
+}
+
+Wedding opisuje konkretne wydarzenie.
+ClientId jest kluczem obcym do zleceniodawcy.
+
+public class Hall
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Address { get; set; } = string.Empty;
+    public int Capacity { get; set; }
+    public decimal RentalPrice { get; set; }
+    public int WeddingId { get; set; }
+    public Wedding Wedding { get; set; } = null!;
+    public List<Guest> Guests { get; set; } = new();
+}
+
+Hall opisuje sale weselna.
+Lista Guests oznacza, ze jedna sala moze miec wielu gosci.
+
+public class Guest
+{
+    public int Id { get; set; }
+    public string FirstName { get; set; } = string.Empty;
+    public string LastName { get; set; } = string.Empty;
+    public bool IsConfirmed { get; set; }
+    public string MealPreference { get; set; } = string.Empty;
+    public int HallId { get; set; }
+    public Hall Hall { get; set; } = null!;
+}
+
+Guest reprezentuje goscia weselnego przypisanego do sali.
+
+public class WeddingService
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public decimal Price { get; set; }
+    public string ProviderName { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public int WeddingId { get; set; }
+    public Wedding Wedding { get; set; } = null!;
+    public List<Product> Products { get; set; } = new();
+}
+
+WeddingService reprezentuje usluge, na przyklad catering albo dekoracje.
+
+public class Product
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public decimal UnitPrice { get; set; }
+    public int Quantity { get; set; }
+    public string Unit { get; set; } = string.Empty;
+    public int WeddingServiceId { get; set; }
+    public WeddingService WeddingService { get; set; } = null!;
+}
+
+Product opisuje element nalezacy do uslugi.
+
+Podsumowanie relacji:
+Client 1 do wielu Wedding
+Wedding 1 do wielu Hall
+Wedding 1 do wielu WeddingService
+Hall 1 do wielu Guest
+WeddingService 1 do wielu Product
+
+Wniosek:
+Ten model poprawnie odwzorowuje system obslugi wesel i nadaje sie do implementacji w ORM.

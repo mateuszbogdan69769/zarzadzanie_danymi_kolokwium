@@ -1,0 +1,69 @@
+ZD_PU01_2b
+
+Temat:
+Serwis autoryzacji z funkcja hashowania hasla.
+
+Wybrane rozwiazanie:
+Uzywam klasy PasswordHasher z biblioteki Microsoft.AspNetCore.Identity.
+To gotowe narzedzie do bezpiecznego hashowania hasel w ASP.NET Core.
+
+Interfejs:
+
+namespace KolokwiumApi.Services;
+
+public interface IAuthService
+{
+    string HashPassword(string password);
+}
+
+Opis:
+Interfejs definiuje kontrakt serwisu autoryzacji.
+Metoda przyjmuje haslo i zwraca jego hash.
+
+Implementacja:
+
+using Microsoft.AspNetCore.Identity;
+
+public class AuthService : IAuthService
+{
+    private readonly PasswordHasher<object> _passwordHasher = new();
+
+    public string HashPassword(string password)
+    {
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            throw new ArgumentException("Haslo nie moze byc puste.", nameof(password));
+        }
+
+        return _passwordHasher.HashPassword(new object(), password.Trim());
+    }
+}
+
+Opis blokow kodu:
+using Microsoft.AspNetCore.Identity importuje klase PasswordHasher.
+Pole _passwordHasher przechowuje instancje obiektu odpowiedzialnego za hashowanie.
+Metoda HashPassword przyjmuje haslo od uzytkownika.
+Instrukcja if sprawdza, czy haslo nie jest puste.
+throw new ArgumentException zwraca blad kontrolowany, gdy dane wejsciowe sa niepoprawne.
+password.Trim usuwa spacje z poczatku i konca tekstu.
+HashPassword tworzy bezpieczny hash, ktory mozna zapisac w bazie.
+
+Dlaczego hashowanie jest potrzebne:
+Haslo nie powinno byc przechowywane w bazie jako zwykly tekst.
+Po hashowaniu w bazie zapisujemy tylko wynik przetworzenia, a nie prawdziwe haslo.
+To zwieksza bezpieczenstwo systemu.
+
+Przyklad uzycia:
+
+var authService = new AuthService();
+var passwordHash = authService.HashPassword("MojeHaslo123!");
+
+Console.WriteLine(passwordHash);
+
+Opis:
+Pierwsza linia tworzy obiekt serwisu.
+Druga linia wywoluje hashowanie.
+Trzecia linia wyswietla gotowy hash.
+
+Wniosek:
+To rozwiazanie jest krotkie, bezpieczne i zgodne z praktyka stosowana w aplikacjach ASP.NET Core.
